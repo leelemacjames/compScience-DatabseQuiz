@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IB CS Paper 2 - Option A: Database Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .question-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .question-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .question-number {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+        }
+
+        .question-text {
+            font-size: 1.1em;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .hint-btn {
+            background: #ffd93d;
+            color: #333;
+        }
+
+        .hint-btn:hover {
+            background: #ffcd00;
+            transform: scale(1.05);
+        }
+
+        .hint-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .answer-btn {
+            background: #4caf50;
+            color: white;
+        }
+
+        .answer-btn:hover {
+            background: #45a049;
+            transform: scale(1.05);
+        }
+
+        .answer-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .reset-btn {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .reset-btn:hover {
+            background: #ff5252;
+            transform: scale(1.05);
+        }
+
+        .hint-box, .answer-box {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            line-height: 1.6;
+            display: none;
+        }
+
+        .hint-box {
+            background: #fff9e6;
+            border-left: 4px solid #ffd93d;
+            color: #664d00;
+        }
+
+        .hint-box.visible {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .answer-box {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            color: #1b5e20;
+        }
+
+        .answer-box.visible {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hint-label {
+            font-weight: bold;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .progress-bar {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .progress-text {
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .progress-fill-container {
+            background: #e0e0e0;
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .reset-all-btn {
+            background: #764ba2;
+            color: white;
+            padding: 12px 25px;
+            font-size: 1em;
+            display: block;
+            margin: 20px auto;
+        }
+
+        .reset-all-btn:hover {
+            background: #5f3d82;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>IB Computer Science Paper 2-Databsases</h1>
+            <p class="subtitle">Option A: Databases - Interactive Quiz,LeeMcCullochJames © </p>
+        </header>
+
+        <div class="progress-bar">
+            <div class="progress-text">Progress: <span id="answered-count">0</span>/10 questions answered</div>
+            <div class="progress-fill-container">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+        </div>
+
+        <div id="questions-container"></div>
+
+        <button class="reset-all-btn" onclick="resetAll()">Reset All Questions</button>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                number: 1,
+                question: "Differentiate between the concepts of \"data\" and \"information,\" providing an example for each.",
+                hint: "Think about raw facts vs. processed context. Consider: what's the difference between a number and what that number means?",
+                answer: "Data consists of raw, unprocessed facts without context, such as \"Jason got a 95/100.\" Information is processed and structured data that has meaning, such as \"Jason scored 12 points higher than the class average.\""
+            },
+            {
+                number: 2,
+                question: "Explain the primary function of a foreign key within the structure of a relational database.",
+                hint: "Consider how tables communicate with each other. What field allows one table to reference records in another table?",
+                answer: "A foreign key is a field in one table that refers to the primary key field in another table. Its primary function is to connect records across different tables, establishing relationships between them."
+            },
+            {
+                number: 3,
+                question: "What is the purpose of normalization in database design, and what are two specific issues it seeks to eliminate?",
+                hint: "Think about database efficiency and data quality. What problems arise when data is duplicated or tables are too large?",
+                answer: "Normalization is the process of dividing larger tables into smaller ones to ensure data integrity and reduce redundancy. It seeks to eliminate issues such as attributes with multiple values, repeated data, and redundant information."
+            },
+            {
+                number: 4,
+                question: "Describe the principles of Atomicity and Durability as they relate to the ACID model for database transactions.",
+                hint: "ACID stands for Atomicity, Consistency, Isolation, Durability. Consider: what happens when a transaction partially fails? What happens after a successful transaction completes?",
+                answer: "In the ACID model, Atomicity ensures that all tasks within a transaction are performed, or none are, preventing partial updates. Durability guarantees that once a transaction is complete, the changes made to the database are permanent, even if the system fails."
+            },
+            {
+                number: 5,
+                question: "What is a Database Management System (DBMS), and what is the function of its Query Processor component?",
+                hint: "Think about the software layer between users and the raw database. What interprets your SQL commands?",
+                answer: "A DBMS is a set of programs that allows users to read, store, and modify data in a database. Its Query Processor component is responsible for accepting and interpreting queries (written in SQL) and then returning the appropriate output."
+            },
+            {
+                number: 6,
+                question: "List three key responsibilities of a Database Administrator (DBA).",
+                hint: "Consider who maintains the database's structure, security, and disaster recovery. Think: updates, access control, and backups.",
+                answer: "A Database Administrator is responsible for updating the database with new data or structures, maintaining security by assigning access levels and passwords, and managing backup and recovery procedures in case of disaster."
+            },
+            {
+                number: 7,
+                question: "How does an Object-Oriented Database (OODB) fundamentally differ from a relational database in the way it stores data?",
+                hint: "Compare tables with rows/columns to self-contained units. What programming paradigm does OODB reflect?",
+                answer: "An Object-Oriented Database stores data as objects, which are self-contained units containing both data and the functions (methods) that can be performed on that data. This contrasts with a relational database, which stores data in tables composed of rows (records) and columns (fields)."
+            },
+            {
+                number: 8,
+                question: "Define a data warehouse and explain its relationship to data from multiple sources.",
+                hint: "Think about a central repository for large organizations. Where does historical data from different departments go for analysis?",
+                answer: "A data warehouse is a central repository for storing large quantities of data collected over time from multiple sources. It is primarily used by large organizations for analysis and data mining to identify useful trends."
+            },
+            {
+                number: 9,
+                question: "What is the core purpose of data mining, and what is the key difference between Cluster Analysis and Classification methods?",
+                hint: "Consider discovering patterns in big data. Think: supervised vs. unsupervised learning, training data vs. finding natural groupings.",
+                answer: "Data mining is the analysis of large data sets to detect previously unknown patterns or relationships. Cluster Analysis is an unsupervised method that partitions data into groups with similar characteristics, while Classification is a supervised method that uses training data to develop a model for making predictions about new data."
+            },
+            {
+                number: 10,
+                question: "Explain the difference between 1st Normal Form (1NF) and 2nd Normal Form (2NF).",
+                hint: "1NF deals with basic table structure (duplicates, primary keys). 2NF builds on 1NF by addressing partial dependencies in composite keys.",
+                answer: "1st Normal Form (1NF) requires the elimination of duplicate columns and the creation of separate tables for related data, each with a primary key. To achieve 2nd Normal Form (2NF), a table must first meet all 1NF requirements and must also eliminate any partial dependencies, where a column depends on only part of a composite primary key."
+            }
+        ];
+
+        let answeredCount = 0;
+
+        function initQuiz() {
+            const container = document.getElementById('questions-container');
+            
+            questions.forEach((q, index) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = `question-${index}`;
+                
+                card.innerHTML = `
+                    <span class="question-number">Question ${q.number}</span>
+                    <div class="question-text">${q.question}</div>
+                    <div class="button-group">
+                        <button class="hint-btn" onclick="showHint(${index})">Show Hint</button>
+                        <button class="answer-btn" onclick="showAnswer(${index})">Show Answer</button>
+                        <button class="reset-btn" onclick="resetQuestion(${index})">Reset</button>
+                    </div>
+                    <div class="hint-box" id="hint-${index}">
+                        <span class="hint-label">💡 Hint:</span>
+                        ${q.hint}
+                    </div>
+                    <div class="answer-box" id="answer-${index}">
+                        <span class="hint-label">✓ Answer:</span>
+                        ${q.answer}
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+
+        function showHint(index) {
+            const hintBox = document.getElementById(`hint-${index}`);
+            hintBox.classList.add('visible');
+        }
+
+        function showAnswer(index) {
+            const answerBox = document.getElementById(`answer-${index}`);
+            const hintBox = document.getElementById(`hint-${index}`);
+            
+            // Show hint first if not already visible
+            if (!hintBox.classList.contains('visible')) {
+                hintBox.classList.add('visible');
+            }
+            
+            // Show answer after brief delay
+            setTimeout(() => {
+                answerBox.classList.add('visible');
+                updateProgress(index);
+            }, 300);
+        }
+
+        function resetQuestion(index) {
+            const hintBox = document.getElementById(`hint-${index}`);
+            const answerBox = document.getElementById(`answer-${index}`);
+            const card = document.getElementById(`question-${index}`);
+            
+            hintBox.classList.remove('visible');
+            answerBox.classList.remove('visible');
+            
+            // Check if this question was previously answered
+            if (answerBox.classList.contains('counted')) {
+                answeredCount--;
+                answerBox.classList.remove('counted');
+                updateProgressBar();
+            }
+        }
+
+        function updateProgress(index) {
+            const answerBox = document.getElementById(`answer-${index}`);
+            
+            // Only count if not already counted
+            if (!answerBox.classList.contains('counted')) {
+                answeredCount++;
+                answerBox.classList.add('counted');
+                updateProgressBar();
+            }
+        }
+
+        function updateProgressBar() {
+            document.getElementById('answered-count').textContent = answeredCount;
+            const percentage = (answeredCount / questions.length) * 100;
+            document.getElementById('progress-fill').style.width = percentage + '%';
+        }
+
+        function resetAll() {
+            questions.forEach((q, index) => {
+                resetQuestion(index);
+            });
+        }
+
+        // Initialize quiz on page load
+        initQuiz();
+    </script>
+</body>
+</html>
+
